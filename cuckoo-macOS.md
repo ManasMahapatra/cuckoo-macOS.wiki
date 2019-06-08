@@ -15,7 +15,7 @@ The script will take care of downloading the latest macOS Mojave version and ins
 
 **Please be patient while pressing to continue. Only continue when the terminal is ready with the prompt. As the script types command into the VM with _vboxmanage controlvm_, it won't execute properly if it is allowed to enter command before terminal prompts.** Once the installer completes it's process, it would take up-to 15-30 minutes to complete installation depending upon your system resources.
 
-After this you will have fresh installation of macOS over your VBox instance, and the script will guide you through some of the steps before it can continue setting up the environment for cuckoo. If you want to proceed manually (recommended as of now), terminate the script and follow along the following instructions.
+After this you will have fresh installation of macOS over your VBox instance, and the script will guide you through some of the steps before it can continue setting up the environment for cuckoo. If you want to proceed manually _**(recommended as of now [testing purposes])**_, terminate the script and follow along the following instructions.
 
 ### Setting up the Guest Environment for Cuckoo manually
 **Enable Auto-Login and Disable authentication prompt for _SUDO_**
@@ -52,5 +52,37 @@ By default the machine will be loaded with the NAT configuration. Shut down the 
 
 Once that's done, select a static IP for your Linux machine. Fire up your mac VM ```vboxmanage startvm "macOS Mojave"```, and configure a static IP for your Guest machine as well.
 
+**Setting up Xnumon**
+
+For monitoring background activities during the sample execution we are using xnumon ([Github](https://github.com/droe/xnumon)). Follow the instructions to set up xnumon in the guest OS:
+
+1) Download Xnumon:
+```wget https://mirror.roe.ch/rel/xnumon/xnumon-0.1.7.2.pkg```
+2) Install xnumon:
+```sudo installer -pkg xnumon-0.1.7.2.pkg -target /```. Please click **_OK_** when the GUI prompts
+3) Download Xnumon configuration:
+```wget https://raw.githubusercontent.com/ManasMahapatra/cuckoo-macOS/master/configuration.plist-default```
+4) Move it to the configuration directory:
+```sudo mv configuration.plist-default /Library/Application\ Support/ch.roe.xnumon/```
+5) Downloading xnumon agent:
+```sudo cd /Users/Shared/ && wget https://raw.githubusercontent.com/ManasMahapatra/cuckoo-macOS/master/xnumon-agent.py```
+6) Download Xnumon Daemon: 
+```cd /Library/LaunchDaemons/ && wget https://raw.githubusercontent.com/ManasMahapatra/cuckoo-macOS/master/cuckoo.xnumon.plist```
+
+**Pre-Snapshot Environment**
+
+1) If you have added a cronjob for running the agent, hopefully it would be running over port 8000. You can check it out with ```lsof -i:8000```. If not, then please navigate to ```/Users/Shared``` and run the cuckoo agent manually.
+2) Run the xnumon daemon: ```launchctl load /Library/LaunchDaemons/cuckoo.xnumon.plist```
+
+### Configuring Cuckoo
+
+Now as you are all set up with the Guest Machine it's time you configure cuckoo to work along the Machine. For the first step, take the snapshot of the guest machine:  ```sudo vboxmanage snapshot "macOS Mojave" take <snapshot_name>```
+
+Head over to your cuckoo configuration directory. Over cuckoo.conf, set your ```machinery=virtualbox```. Now set up a static IP for you host machine. Make sure to give the same subnet as the Guest machine. After that add your IP-address to the result-server IP. _Change the port number in case you have already a service running over 2042, or leave it to default._
+
+Now hed over to virtualbox.conf, set ```interface=<your_shared_adpater>```, ```machines=macOS Mojave```, ```label=macOS Mojave```, ```platform=darwin```, ```ip=<guest_machine_static_ip>```and ```snapshot=<snapshot_name>```
+
+
+**_You are all set to go now. Fire up cuckoo web, load your sample and start analyzing!!!_**
 
 
