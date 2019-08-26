@@ -64,10 +64,16 @@ For monitoring background activities during the sample execution we are using xn
 ```wget https://raw.githubusercontent.com/ManasMahapatra/cuckoo-macOS/master/configuration.plist-default```
 4) Move it to the configuration directory:
 ```sudo mv configuration.plist-default /Library/Application\ Support/ch.roe.xnumon/```
-5) Downloading xnumon agent:
-```sudo cd /Users/Shared/ && wget https://raw.githubusercontent.com/ManasMahapatra/cuckoo-macOS/master/xnumon-agent.py```
-6) Download Xnumon Daemon: 
-```cd /Library/LaunchDaemons/ && wget https://raw.githubusercontent.com/ManasMahapatra/cuckoo-macOS/master/cuckoo.xnumon.plist```
+
+**Disabling System Integrity protection**
+
+For DTrace ti work you must disable the System Integrity Protection. Please completely shutdown your system before executing the following commands:
+
+1)```VBoxManage setextradata "${vmname}" "VBoxInternal/Devices/efi/0/LUN#0/Config/Vars/0003/Uuid" "7C436110-AB2A-4BBB-A880-FE41995C9F82"```
+
+2)```VBoxManage setextradata "${vmname}" "VBoxInternal/Devices/efi/0/LUN#0/Config/Vars/0003/Name" "csr-active-config"```
+
+3)```VBoxManage setextradata "${vmname}" "VBoxInternal/Devices/efi/0/LUN#0/Config/Vars/0003/Value" "bytes:$(echo -n '0x77' | xxd -r -p | base64)"```
 
 **Pre-Snapshot Environment**
 
@@ -84,5 +90,4 @@ Now hed over to virtualbox.conf, set ```interface=<your_shared_adpater>```, ```m
 
 
 **_You are all set to go now. Fire up cuckoo web, load your sample and start analyzing!!!_**
-
 
